@@ -75,7 +75,7 @@ No verificado todavía: Lighthouse CI (configurado, corre en GitHub Actions), We
 - [x] GitHub Actions: checks, Lighthouse CI, Playwright; despliegue condicionado a `DEPLOY_ENABLED`; keep-alive de Supabase; reinicio nocturno de la demo
 - [x] Sentry, PostHog y Langfuse detrás de variables de entorno (sin claves no se cargan)
 
-### F10 · Entregables de postulación ✅
+### F10 · Documentación y entregables ✅
 - [x] README, caso de estudio en `/case-study`, créditos en `/credits` y ADR 0001–0003
 - [x] Exportador de Unity (`unity/`) para renders propios con hotspots calibrados (sin compilar aún en el editor)
 

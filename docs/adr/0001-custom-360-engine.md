@@ -4,7 +4,7 @@
 
 ## Contexto
 
-El visor debe mostrar panoramas de alta resolución con nitidez y fluidez en computador, celular y gafas VR, y la oferta valora experiencia en cámaras, controles y navegación.
+El visor debe mostrar panoramas de alta resolución con nitidez y fluidez en computador, celular y gafas VR, y la experiencia depende de que la cámara, los controles y la navegación se sientan como en un videojuego.
 
 ## Decisión
 

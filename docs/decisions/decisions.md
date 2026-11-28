@@ -6,16 +6,6 @@ Exportado: 27/11/2026, 20:53:31. Fuente de verdad de las decisiones de stack, di
 
 Alcance: MVP de 52,5 días (unas 10.5 semanas) y fase 2 de 8,5 días (unas 1.7 semanas). Costo mensual: US$0.
 
-## Cobertura de la oferta
-
-- Full-stack a producción: 100%
-- 360°, WebGL y VR: 100%
-- IA conversacional y voz: 100%
-- Multi-cliente y permisos: 100%
-- Operación y costos: 100%
-- Videojuegos: 100%
-- Programar con IA: 100%
-
 ## 000° Concepto de la demo
 
 - **Tema del recorrido principal:** Showroom de muebles y diseño
@@ -48,7 +38,7 @@ Alcance: MVP de 52,5 días (unas 10.5 semanas) y fase 2 de 8,5 días (unas 1.7 s
 - **Framework del front:** React + Vite + TanStack Router
 - **Backend, datos y autenticación:** Supabase + Cloudflare
 - **Hosting del front:** Cloudflare Workers (static assets)
-- **Acceso para quien revise la postulación:** Botón «Entrar como editor de demo»
+- **Acceso a la demo del editor:** Botón «Entrar como editor de demo»
 
 ## 180° IA conversacional
 
@@ -78,16 +68,16 @@ Alcance: MVP de 52,5 días (unas 10.5 semanas) y fase 2 de 8,5 días (unas 1.7 s
 - **Movimiento de la interfaz:** Sobrio `[APLICADO 27/11/2026: sistema «Cristal que emerge», ver ../MOTION.md]`
 - **Nombre del producto:** Umbral
 
-## 324° Operación y postulación
+## 324° Operación y entregables
 
 - **Monitoreo:** Sentry; PostHog; Langfuse; Cloudflare AI Gateway; Panel propio de costo y latencia por cliente [fase 2]
 - **Pruebas:** Vitest; Playwright E2E; Regresión visual con capturas [fase 2]; Prueba de aislamiento entre clientes; Lighthouse CI con presupuestos [fase 2]
 - **Integración y despliegue:** GitHub Actions con vista previa por pull request
-- **Qué envías con la hoja de vida:** Página de caso de estudio; Video de dos minutos; README con diagrama de arquitectura; Documento de flujo de trabajo con IA; Segundo proyecto: el showroom jugable en Unity WebGL [fase 2]; Registro de decisiones de arquitectura
+- **Entregables del proyecto:** Página de caso de estudio; Video de dos minutos; README con diagrama de arquitectura; Documento de flujo de trabajo con IA; Segundo proyecto: el showroom jugable en Unity WebGL [fase 2]; Registro de decisiones de arquitectura
 
 ## Alertas abiertas
 
-- [WARN] Supabase pausa tras 7 días sin actividad. Programa un ping cada 3 días con GitHub Actions y una alerta si falla: un reclutador no debe encontrar la demo caída.
-- [WARN] El MVP tarda unas 11 semanas. Para postular antes, simplificar lo más costoso: motor propio sobre Three.js, renders propios en Unity y tiles multiresolución.
+- [WARN] Supabase pausa tras 7 días sin actividad. Programa un ping cada 3 días con GitHub Actions y una alerta si falla: nadie debe encontrar la demo caída.
+- [WARN] El MVP tarda unas 11 semanas. Para lanzar antes, simplificar lo más costoso: motor propio sobre Three.js, renders propios en Unity y tiles multiresolución.
 - [INFO] El LLM de respaldo, Whisper y Aura comparten las 10.000 neuronas diarias de Workers AI: rate limit por visitante.
 - [APLICADO 27/11/2026: alternativa sin tarjeta] Cloudflare R2 suele exigir registrar una tarjeta para activarse, aunque no cobre dentro del plan gratis. Si no se quiere registrar tarjeta: recorridos publicados servidos como static assets del Worker y subidas del editor a Supabase Storage (1 GB).

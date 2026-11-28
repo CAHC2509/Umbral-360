@@ -2,6 +2,8 @@
 
 Plataforma para **crear, editar y publicar recorridos virtuales 360°** con un **guía conversacional** que el visitante elige y que responde por voz o texto usando solo la información aprobada por cada cliente.
 
+**Demo en vivo:** <https://umbral.umbral-api.workers.dev>
+
 Proyecto de portafolio construido de punta a punta por una sola persona: motor 360 propio, editor sin código, backend multi-cliente, IA conversacional con voz y avatares 3D, pruebas y CI. Todo funciona con servicios gratuitos.
 
 > **Pruébalo en local en un minuto:** `pnpm install && pnpm dev` y abre <http://localhost:5173>. No necesita cuentas ni claves: usa el contenido de demo y un proveedor de IA local determinista.
