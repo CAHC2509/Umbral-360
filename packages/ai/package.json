@@ -1,0 +1,22 @@
+{
+  "name": "@umbral/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sse": "./src/providers/sse.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "evals": "tsx evals/run.ts"
+  },
+  "dependencies": {
+    "@umbral/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.7",
+    "@umbral/demo-content": "workspace:*",
+    "tsx": "^4.23.15"
+  }
+}
