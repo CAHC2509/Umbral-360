@@ -18,6 +18,7 @@ type Prepared = { kind: 'audio'; buffer: AudioBuffer } | { kind: 'browser'; text
 const BROWSER_LANG: Record<Locale, string> = { es: 'es-419', en: 'en-US' };
 const VOICES_TIMEOUT_MS = 1500;
 const MAX_PARALLEL_SYNTHESIS = 2;
+const SERVER_RETRY_MS = 10 * 60_000;
 
 function browserVoices(): Promise<SpeechSynthesisVoice[]> {
   const ready = speechSynthesis.getVoices();
@@ -63,6 +64,7 @@ export class SpeechOutput {
   private readonly sources = new Set<AudioBufferSourceNode>();
   private abort: AbortController | null = null;
   private serverAvailable = true;
+  private serverPausedUntil = 0;
   private browserUtterances = 0;
   private browserPulse = 0;
   private generation = 0;
@@ -210,18 +212,26 @@ export class SpeechOutput {
     signal: AbortSignal,
     slots: Slots,
   ): Promise<Prepared> {
-    if (!this.serverAvailable) return { kind: 'browser', text };
+    if (!this.serverReady()) return { kind: 'browser', text };
     try {
       const context = this.ensureContext();
-      const audio = await slots.run(() => synthesize(text, voice, locale, signal));
+      const audio = await slots.run(() =>
+        this.serverReady() ? synthesize(text, voice, locale, signal) : Promise.resolve(null),
+      );
+      if (!audio) return { kind: 'browser', text };
       if (context.state === 'suspended') await context.resume();
       return { kind: 'audio', buffer: await context.decodeAudioData(audio) };
     } catch (error) {
       if (signal.aborted) return null;
       if (error instanceof ApiError && (error.status === 501 || error.status === 404))
         this.serverAvailable = false;
+      else this.serverPausedUntil = Date.now() + SERVER_RETRY_MS;
       return { kind: 'browser', text };
     }
+  }
+
+  private serverReady(): boolean {
+    return this.serverAvailable && Date.now() >= this.serverPausedUntil;
   }
 
   private schedule(buffer: AudioBuffer): Promise<void> {
