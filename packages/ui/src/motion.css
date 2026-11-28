@@ -1,0 +1,248 @@
+@theme {
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --motion-instant: 100ms;
+  --motion-quick: 160ms;
+  --motion-base: 280ms;
+  --motion-slow: 440ms;
+  --motion-stagger: 45ms;
+  --motion-stagger-max: 8;
+  --motion-distance: 10px;
+  --motion-scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-base: 120ms;
+    --motion-slow: 160ms;
+    --motion-stagger: 0ms;
+    --motion-distance: 0px;
+    --motion-scale: 1;
+  }
+}
+
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes motion-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+@keyframes motion-rise-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-distance) * 0.6));
+  }
+}
+@keyframes motion-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-distance) * -1));
+  }
+}
+@keyframes motion-drop-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-distance) * -0.6));
+  }
+}
+@keyframes motion-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--motion-scale));
+  }
+}
+@keyframes motion-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--motion-scale));
+  }
+}
+@keyframes motion-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-distance) * 1.6)) scale(0.985);
+  }
+}
+@keyframes motion-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--motion-distance)) scale(0.985);
+  }
+}
+@keyframes motion-swap-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes motion-marker-in {
+  from {
+    opacity: 0;
+    scale: 0.55;
+  }
+}
+@keyframes motion-equalizer {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes motion-beacon {
+  0% {
+    opacity: 0.6;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+
+@layer components {
+  .motion-fade,
+  .motion-rise,
+  .motion-drop,
+  .motion-pop,
+  .motion-sheet,
+  .motion-swap,
+  .motion-marker {
+    animation-duration: var(--motion-base);
+    animation-timing-function: var(--ease-enter);
+    animation-fill-mode: both;
+    animation-delay: calc(
+      min(var(--motion-index, 0), var(--motion-stagger-max)) * var(--motion-stagger)
+    );
+  }
+
+  .motion-fade:not([data-state='closed']) {
+    animation-name: motion-fade-in;
+  }
+  .motion-rise:not([data-state='closed']) {
+    animation-name: motion-rise-in;
+  }
+  .motion-drop:not([data-state='closed']) {
+    animation-name: motion-drop-in;
+  }
+  .motion-pop:not([data-state='closed']) {
+    animation-name: motion-pop-in;
+    animation-duration: var(--motion-quick);
+  }
+  .motion-sheet:not([data-state='closed']) {
+    animation-name: motion-sheet-in;
+    animation-duration: var(--motion-slow);
+  }
+  .motion-swap {
+    animation-name: motion-swap-in;
+    animation-duration: var(--motion-quick);
+  }
+  .motion-marker {
+    animation-name: motion-marker-in;
+    animation-duration: var(--motion-slow);
+  }
+
+  .motion-pop,
+  .motion-sheet {
+    transform-origin: var(--motion-origin, center);
+  }
+
+  [data-state='closed']:is(.motion-fade, .motion-rise, .motion-drop, .motion-pop, .motion-sheet) {
+    animation-duration: var(--motion-quick);
+    animation-timing-function: var(--ease-exit);
+    animation-delay: 0ms;
+    pointer-events: none;
+  }
+  .motion-fade[data-state='closed'] {
+    animation-name: motion-fade-out;
+  }
+  .motion-rise[data-state='closed'] {
+    animation-name: motion-rise-out;
+  }
+  .motion-drop[data-state='closed'] {
+    animation-name: motion-drop-out;
+  }
+  .motion-pop[data-state='closed'] {
+    animation-name: motion-pop-out;
+  }
+  .motion-sheet[data-state='closed'] {
+    animation-name: motion-sheet-out;
+  }
+
+  .motion-press {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration:
+      var(--motion-quick), var(--motion-quick), var(--motion-quick), var(--motion-quick),
+      var(--motion-quick), var(--motion-instant);
+    transition-timing-function: var(--ease-move);
+  }
+  .motion-press:active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  .motion-lift {
+    transition-property: translate, border-color, background-color, box-shadow;
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--ease-enter);
+  }
+  .motion-lift:hover,
+  .motion-lift:focus-visible {
+    translate: 0 calc(var(--motion-distance) * -0.3);
+  }
+  .motion-lift .motion-zoom {
+    transition: scale var(--motion-slow) var(--ease-enter);
+  }
+  .motion-lift:hover .motion-zoom,
+  .motion-lift:focus-visible .motion-zoom {
+    scale: 1.04;
+  }
+
+  .motion-beacon {
+    animation: motion-beacon 2.4s var(--ease-exit) infinite;
+  }
+
+  @supports (animation-timeline: view()) {
+    .motion-reveal {
+      animation: motion-rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+
+  .motion-equalizer {
+    transform-origin: bottom;
+    animation: motion-equalizer 720ms var(--ease-move) infinite alternate;
+    animation-delay: calc(var(--motion-index, 0) * -180ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-beacon {
+      animation: none;
+      opacity: 0;
+    }
+    .motion-equalizer {
+      animation: none;
+    }
+    .motion-press:active:not(:disabled) {
+      scale: 1;
+    }
+  }
+}
