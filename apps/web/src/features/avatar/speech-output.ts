@@ -1,12 +1,23 @@
 import type { Locale } from '@umbral/schema';
 import { ApiError, synthesize } from '../../lib/api';
+import { SentenceBuffer } from './sentence-buffer';
 import { toSpokenText } from './spoken-text';
 import { pickVoice } from './voice-picker';
 
 export type SpeechMode = 'server' | 'browser' | 'none';
 
+export type SpeechStream = {
+  push(text: string): void;
+  end(): Promise<void>;
+};
+
+export type SpeechStreamOptions = { onStart?: () => void };
+
+type Prepared = { kind: 'audio'; buffer: AudioBuffer } | { kind: 'browser'; text: string } | null;
+
 const BROWSER_LANG: Record<Locale, string> = { es: 'es-419', en: 'en-US' };
 const VOICES_TIMEOUT_MS = 1500;
+const MAX_PARALLEL_SYNTHESIS = 2;
 
 function browserVoices(): Promise<SpeechSynthesisVoice[]> {
   const ready = speechSynthesis.getVoices();
@@ -22,15 +33,40 @@ function browserVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
+class Slots {
+  private free: number;
+  private readonly waiting: (() => void)[] = [];
+
+  constructor(size: number) {
+    this.free = size;
+  }
+
+  async run<T>(work: () => Promise<T>): Promise<T> {
+    if (this.free > 0) this.free -= 1;
+    else
+      await new Promise<void>((resolve) => {
+        this.waiting.push(resolve);
+      });
+    try {
+      return await work();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.free += 1;
+    }
+  }
+}
+
 export class SpeechOutput {
   private context: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
-  private source: AudioBufferSourceNode | null = null;
+  private readonly sources = new Set<AudioBufferSourceNode>();
   private abort: AbortController | null = null;
   private serverAvailable = true;
-  private browserSpeaking = false;
+  private browserUtterances = 0;
   private browserPulse = 0;
   private generation = 0;
+  private nextStart = 0;
   private readonly spectrum = new Uint8Array(256);
   private readonly waveform = new Uint8Array(512);
   mode: SpeechMode = 'none';
@@ -44,17 +80,17 @@ export class SpeechOutput {
   }
 
   get speaking(): boolean {
-    return this.source !== null || this.browserSpeaking;
+    return this.sources.size > 0 || this.browserUtterances > 0;
   }
 
   frequencyData(): Uint8Array | null {
-    if (!this.analyser || !this.source) return null;
+    if (!this.analyser || this.sources.size === 0) return null;
     this.analyser.getByteFrequencyData(this.spectrum);
     return this.spectrum;
   }
 
   level(time: number): number {
-    if (this.analyser && this.source) {
+    if (this.analyser && this.sources.size > 0) {
       this.analyser.getByteTimeDomainData(this.waveform);
       let sum = 0;
       for (const sample of this.waveform) {
@@ -63,43 +99,90 @@ export class SpeechOutput {
       }
       return Math.min(1, Math.sqrt(sum / this.waveform.length) * 4);
     }
-    if (!this.browserSpeaking) return 0;
+    if (this.browserUtterances === 0) return 0;
     const sinceWord = Math.max(0, time - this.browserPulse);
     const energy = Math.exp(-sinceWord / 220);
     return 0.18 + 0.55 * energy * Math.abs(Math.sin(time / 55));
   }
 
-  async speak(written: string, voice: string, locale: Locale): Promise<void> {
+  speak(written: string, voice: string, locale: Locale): Promise<void> {
+    const stream = this.stream(voice, locale);
+    stream.push(written);
+    return stream.end();
+  }
+
+  stream(voice: string, locale: Locale, options: SpeechStreamOptions = {}): SpeechStream {
     this.stop();
-    const text = toSpokenText(written, locale);
-    if (this.serverAvailable) {
-      try {
-        await this.speakWithServer(text, voice, locale);
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
-        if (error instanceof ApiError && (error.status === 501 || error.status === 404))
-          this.serverAvailable = false;
-      }
-    }
-    await this.speakWithBrowser(text, voice, locale);
+    const generation = this.generation;
+    const abort = new AbortController();
+    this.abort = abort;
+    const sentences = new SentenceBuffer();
+    const slots = new Slots(MAX_PARALLEL_SYNTHESIS);
+    const finished: Promise<void>[] = [];
+    let browserVoice: Promise<SpeechSynthesisVoice | null> | null = null;
+    let started = false;
+    let order: Promise<void> = Promise.resolve();
+    const live = (): boolean => generation === this.generation;
+
+    const markStarted = (): void => {
+      if (started || !live()) return;
+      started = true;
+      options.onStart?.();
+    };
+
+    const enqueue = (sentence: string): void => {
+      const spoken = toSpokenText(sentence, locale).trim();
+      if (!spoken) return;
+      const prepared = this.prepare(spoken, voice, locale, abort.signal, slots);
+      order = order.then(async () => {
+        const ready = await prepared;
+        if (!ready || !live()) return;
+        if (ready.kind === 'audio') {
+          finished.push(this.schedule(ready.buffer));
+          markStarted();
+          return;
+        }
+        await Promise.all(finished);
+        if (!live()) return;
+        browserVoice ??= this.browserVoice(voice, locale);
+        const chosen = await browserVoice;
+        if (!live()) return;
+        finished.push(this.speakWithBrowser(ready.text, chosen, locale));
+        markStarted();
+      });
+    };
+
+    return {
+      push: (text) => {
+        if (!live()) return;
+        for (const sentence of sentences.push(text)) enqueue(sentence);
+      },
+      end: async () => {
+        const rest = sentences.flush();
+        if (rest && live()) enqueue(rest);
+        await order;
+        await Promise.all(finished);
+      },
+    };
   }
 
   stop(): void {
     this.generation += 1;
     this.abort?.abort();
     this.abort = null;
-    if (this.source) {
-      this.source.onended = null;
+    for (const source of this.sources) {
+      source.onended = null;
       try {
-        this.source.stop();
+        source.stop();
       } catch {
-        this.source = null;
+        source.disconnect();
       }
-      this.source = null;
     }
-    if (typeof speechSynthesis !== 'undefined' && this.browserSpeaking) speechSynthesis.cancel();
-    this.browserSpeaking = false;
+    this.sources.clear();
+    this.nextStart = 0;
+    if (typeof speechSynthesis !== 'undefined' && this.browserUtterances > 0)
+      speechSynthesis.cancel();
+    this.browserUtterances = 0;
   }
 
   dispose(): void {
@@ -120,53 +203,78 @@ export class SpeechOutput {
     return this.context;
   }
 
-  private async speakWithServer(text: string, voice: string, locale: Locale): Promise<void> {
+  private async prepare(
+    text: string,
+    voice: string,
+    locale: Locale,
+    signal: AbortSignal,
+    slots: Slots,
+  ): Promise<Prepared> {
+    if (!this.serverAvailable) return { kind: 'browser', text };
+    try {
+      const context = this.ensureContext();
+      const audio = await slots.run(() => synthesize(text, voice, locale, signal));
+      if (context.state === 'suspended') await context.resume();
+      return { kind: 'audio', buffer: await context.decodeAudioData(audio) };
+    } catch (error) {
+      if (signal.aborted) return null;
+      if (error instanceof ApiError && (error.status === 501 || error.status === 404))
+        this.serverAvailable = false;
+      return { kind: 'browser', text };
+    }
+  }
+
+  private schedule(buffer: AudioBuffer): Promise<void> {
     const context = this.ensureContext();
-    if (context.state === 'suspended') await context.resume();
-    this.abort = new AbortController();
-    const audio = await synthesize(text, voice, locale, this.abort.signal);
-    const buffer = await context.decodeAudioData(audio);
     const source = context.createBufferSource();
     source.buffer = buffer;
     if (this.analyser) source.connect(this.analyser);
-    this.source = source;
+    const startAt = Math.max(context.currentTime, this.nextStart);
+    this.nextStart = startAt + buffer.duration;
+    this.sources.add(source);
     this.mode = 'server';
-    await new Promise<void>((resolve) => {
+    return new Promise<void>((resolve) => {
       source.onended = () => {
-        if (this.source === source) this.source = null;
+        this.sources.delete(source);
         resolve();
       };
-      source.start();
+      source.start(startAt);
     });
   }
 
-  private async speakWithBrowser(text: string, voiceId: string, locale: Locale): Promise<void> {
+  private async browserVoice(
+    voiceId: string,
+    locale: Locale,
+  ): Promise<SpeechSynthesisVoice | null> {
+    if (typeof speechSynthesis === 'undefined') return null;
+    return pickVoice(await browserVoices(), locale, voiceId) ?? null;
+  }
+
+  private speakWithBrowser(
+    text: string,
+    voice: SpeechSynthesisVoice | null,
+    locale: Locale,
+  ): Promise<void> {
     if (typeof speechSynthesis === 'undefined') {
       this.mode = 'none';
-      return;
+      return Promise.resolve();
     }
     this.mode = 'browser';
-    const generation = this.generation;
-    const voice = pickVoice(await browserVoices(), locale, voiceId);
-    if (generation !== this.generation) return;
-    await new Promise<void>((resolve) => {
+    return new Promise<void>((resolve) => {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = voice?.lang ?? BROWSER_LANG[locale];
       if (voice) utterance.voice = voice;
       utterance.rate = 1;
-      utterance.onstart = () => {
-        this.browserSpeaking = true;
-      };
       utterance.onboundary = () => {
         this.browserPulse = performance.now();
       };
       const finish = (): void => {
-        this.browserSpeaking = false;
+        this.browserUtterances = Math.max(0, this.browserUtterances - 1);
         resolve();
       };
       utterance.onend = finish;
       utterance.onerror = finish;
-      this.browserSpeaking = true;
+      this.browserUtterances += 1;
       speechSynthesis.speak(utterance);
     });
   }

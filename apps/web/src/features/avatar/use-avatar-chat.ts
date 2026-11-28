@@ -7,6 +7,7 @@ import { ApiError, fetchHealth, streamChat } from '../../lib/api';
 import { track } from '../../lib/observability';
 import { useTourStoreApi } from '../tour/tour-store';
 import { useViewer } from '../tour/viewer-context';
+import type { SpeechStream } from './speech-output';
 import { SpeechOutput } from './speech-output';
 
 const nextId = (): string => crypto.randomUUID();
@@ -29,6 +30,16 @@ export function useAvatarChat(): {
       speech.dispose();
     },
     [speech],
+  );
+
+  useEffect(
+    () =>
+      store.subscribe((state, previous) => {
+        if (!state.muted || previous.muted) return;
+        speech.stop();
+        state.setVoice('idle');
+      }),
+    [store, speech],
   );
 
   useEffect(() => {
@@ -69,6 +80,7 @@ export function useAvatarChat(): {
       state.pushEntry({ id: nextId(), role: 'user', text, status: 'done' });
       state.pushEntry({ id: answerId, role: 'assistant', text: '', status: 'streaming' });
       state.setVoice('thinking');
+      let voiceStream: SpeechStream | null = null;
       state.setDockOpen(true);
 
       const view = viewer?.getView();
@@ -86,12 +98,25 @@ export function useAvatarChat(): {
         },
         (event) => {
           const current = store.getState();
-          if (event.type === 'text') current.appendToEntry(answerId, event.text);
+          if (event.type === 'text') {
+            current.appendToEntry(answerId, event.text);
+            if (!current.muted && !abort.signal.aborted) {
+              voiceStream ??= speech.stream(avatar.voice[locale], locale, {
+                onStart: () => {
+                  if (abortRef.current === abort) store.getState().setVoice('speaking');
+                },
+              });
+              voiceStream.push(event.text);
+            }
+          }
           if (event.type === 'navigate' && event.sceneId !== current.navigation.sceneId) {
             current.goToScene(event.sceneId);
           }
-          if (event.type === 'error')
+          if (event.type === 'error') {
+            speech.stop();
+            voiceStream = null;
             current.patchEntry(answerId, { status: 'error', text: t('avatar.errorAnswer') });
+          }
           if (event.type === 'done') {
             current.patchEntry(answerId, {
               status: 'done',
@@ -132,12 +157,17 @@ export function useAvatarChat(): {
         .then(async () => {
           const current = store.getState();
           const answer = current.chat.find((entry) => entry.id === answerId);
-          if (!answer || answer.status !== 'done' || current.muted || abort.signal.aborted) {
-            current.setVoice('idle');
+          if (
+            !answer ||
+            answer.status !== 'done' ||
+            current.muted ||
+            abort.signal.aborted ||
+            !voiceStream
+          ) {
+            if (abortRef.current === abort) current.setVoice('idle');
             return;
           }
-          current.setVoice('speaking');
-          await speech.speak(answer.text, avatar.voice[locale], locale);
+          await voiceStream.end();
           if (abortRef.current === abort) store.getState().setVoice('idle');
         })
         .catch((error: unknown) => {
