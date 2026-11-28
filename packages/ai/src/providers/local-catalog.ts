@@ -300,8 +300,8 @@ function call(name: string, args: unknown): ToolCall {
 
 function missingNote(label: string, subject: string, locale: Locale): string {
   return locale === 'es'
-    ? `No tengo ${label.toLowerCase()} de ${subject} en la información aprobada. ¿Quieres que te contacte un asesor?`
-    : `I don't have the ${label.toLowerCase()} for ${subject} in the approved information. Would you like an advisor to contact you?`;
+    ? `No tengo ${label.toLowerCase()} de ${subject} en la información aprobada. ¿Te cuento lo que sí tengo de esa pieza?`
+    : `I don't have the ${label.toLowerCase()} for ${subject} in the approved information. Shall I tell you what I do know about it?`;
 }
 
 function describeComparison(
@@ -444,8 +444,8 @@ function answerFromTools(context: Context): {
       return {
         text:
           locale === 'es'
-            ? 'No encontré nada parecido en el catálogo aprobado. ¿Quieres que te contacte un asesor?'
-            : "I couldn't find anything like that in the approved catalog. Would you like an advisor to contact you?",
+            ? 'No encontré nada parecido en el catálogo aprobado. ¿Te muestro lo que hay en esta sala?'
+            : "I couldn't find anything like that in the approved catalog. Shall I show you what is in this room?",
         missingTopic: 'search',
       };
     }

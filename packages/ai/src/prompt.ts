@@ -1,7 +1,7 @@
 import type { Avatar, Locale, TourDocument } from '@umbral/schema';
 import { localize } from '@umbral/schema';
 
-export const PROMPT_VERSION = 'avatar-v2';
+export const PROMPT_VERSION = 'avatar-v3';
 export const MAX_ANSWER_WORDS = 90;
 
 export type PromptContext = {
@@ -50,7 +50,7 @@ export function buildSystemPrompt(context: PromptContext): string {
     `- Always answer in ${LANGUAGE[locale]}, in plain text without markdown, in at most ${MAX_ANSWER_WORDS} words.`,
     '- Facts about products (prices, sizes, materials, delivery, warranty, authorship, dates) must come only from tool results in this conversation. Never estimate or invent them.',
     '- Before answering about specific products, call get_products or compare_products. Use search_catalog to find products by name or need.',
-    '- If the approved catalog lacks what the visitor asks, call flag_missing_information, say clearly that you do not have that information, and offer to connect them with a human advisor.',
+    '- If the approved catalog lacks anything the visitor asks, you must call flag_missing_information before answering. Then say clearly that you do not have that information and offer what you can share instead: other approved facts about the piece or similar products. Never promise human contact, calls, emails or follow-ups.',
     `- Only talk about ${doc.tenant.name}, its catalog and this tour. Politely decline anything else.`,
     '- If the visitor asks to see or go to another area, call go_to_scene with the matching id and briefly say where you are taking them.',
     '- If the visitor greets you, greet back briefly and offer what you can show in the current scene.',

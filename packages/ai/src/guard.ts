@@ -40,3 +40,14 @@ export function findUnverifiedFigures(answer: string, evidence: string): string[
     return !evidenceDigits.has(digits);
   });
 }
+
+const MISSING_INFORMATION_PATTERNS: RegExp[] = [
+  /\bno (?:tengo|dispongo de|cuento con|manejo|conozco)\b/i,
+  /\b(?:informaci[oó]n|dato|datos|detalle)\b.{0,40}\bno (?:figura|aparece|est[aá] disponible|est[aá] registrad[oa]|consta)/i,
+  /\bi (?:do not|don't) have\b/i,
+  /\b(?:information|data|details?)\b.{0,30}\b(?:is|are) not (?:available|listed)/i,
+];
+
+export function admitsMissingInformation(answer: string): boolean {
+  return MISSING_INFORMATION_PATTERNS.some((pattern) => pattern.test(answer));
+}

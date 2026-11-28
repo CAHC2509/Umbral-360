@@ -1,6 +1,6 @@
 import type { ChatEvent, ChatRequest, TourDocument } from '@umbral/schema';
 import { CATALOG_TOOLS, executeCatalogTool } from './catalog-tools';
-import { assessInput, findUnverifiedFigures, refusal } from './guard';
+import { admitsMissingInformation, assessInput, findUnverifiedFigures, refusal } from './guard';
 import { buildSystemPrompt } from './prompt';
 import type { LlmMessage, LlmProvider, ToolCall } from './types';
 import { estimateCost } from './types';
@@ -165,7 +165,7 @@ export async function runAvatarTurn(options: TurnOptions): Promise<TurnResult> {
   };
   const result: TurnResult = {
     text: text.trim(),
-    missingInfo: missing.size > 0,
+    missingInfo: missing.size > 0 || admitsMissingInformation(text),
     sources: [...sources],
     toolsUsed,
     unverifiedFigures: findUnverifiedFigures(text, evidence.join(' ')),
