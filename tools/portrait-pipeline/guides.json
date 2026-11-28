@@ -1,0 +1,136 @@
+[
+  {
+    "id": "valeria",
+    "source": "valeria.jpg",
+    "frames": {
+      "rest": 1,
+      "closed": 1,
+      "open": 5,
+      "mid": 8,
+      "round": 6
+    },
+    "gestures": {
+      "glance": 2,
+      "wink": 3,
+      "grin": 4
+    },
+    "scale": 1.12,
+    "offsetY": 0,
+    "rig": {
+      "eyes": [114, 156, 156, 72],
+      "mouth": [158, 226, 68, 40],
+      "neck": [192, 272]
+    }
+  },
+  {
+    "id": "tomas",
+    "source": "tomas.jpg",
+    "frames": {
+      "rest": 1,
+      "closed": 1,
+      "open": 5,
+      "mid": 7,
+      "round": 6
+    },
+    "gestures": {
+      "tilt": 2,
+      "glance": 4
+    },
+    "scale": 0.84,
+    "offsetY": 0,
+    "rig": {
+      "eyes": [108, 128, 176, 70],
+      "mouth": [152, 198, 88, 46],
+      "neck": [192, 258]
+    }
+  },
+  {
+    "id": "amara",
+    "source": "amara.jpg",
+    "frames": {
+      "rest": 1,
+      "closed": 8,
+      "open": 6,
+      "mid": 5,
+      "round": 7
+    },
+    "gestures": {
+      "glance": 2,
+      "blink": 3
+    },
+    "scale": 1,
+    "offsetY": 0,
+    "rig": {
+      "eyes": [118, 138, 136, 66],
+      "mouth": [156, 204, 72, 42],
+      "neck": [190, 266]
+    }
+  },
+  {
+    "id": "ines",
+    "source": "ines.jpg",
+    "frames": {
+      "rest": 1,
+      "closed": 8,
+      "open": 5,
+      "mid": 6,
+      "round": 7
+    },
+    "gestures": {
+      "tilt": 2,
+      "wink": 3,
+      "glance": 4
+    },
+    "scale": 1.04,
+    "offsetY": 0,
+    "rig": {
+      "eyes": [118, 138, 148, 66],
+      "mouth": [154, 212, 76, 46],
+      "neck": [192, 290]
+    }
+  },
+  {
+    "id": "mateo",
+    "source": "mateo.jpg",
+    "frames": {
+      "rest": 1,
+      "closed": 1,
+      "open": 7,
+      "mid": 8,
+      "round": 5
+    },
+    "gestures": {
+      "tilt": 2,
+      "wink": 4
+    },
+    "scale": 1,
+    "offsetY": 0,
+    "rig": {
+      "eyes": [124, 144, 144, 62],
+      "mouth": [158, 204, 76, 44],
+      "neck": [195, 278]
+    }
+  },
+  {
+    "id": "lucia",
+    "source": "lucia.jpg",
+    "frames": {
+      "rest": 1,
+      "closed": 8,
+      "open": 5,
+      "mid": 7,
+      "round": 7
+    },
+    "gestures": {
+      "blink": 2,
+      "glance": 4
+    },
+    "scale": 0.95,
+    "offsetY": 0,
+    "rig": {
+      "eyes": [124, 132, 144, 66],
+      "mouth": [158, 198, 76, 44],
+      "neck": [195, 270]
+    }
+  }
+]
