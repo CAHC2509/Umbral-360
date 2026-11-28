@@ -1,0 +1,14 @@
+# Copy to .dev.vars for local development. Every value is optional:
+# without them the API uses the demo content and the local catalog provider.
+GROQ_API_KEY=
+CF_ACCOUNT_ID=
+CF_AI_GATEWAY_ID=
+WORKERS_AI_TOKEN=
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+LANGFUSE_PUBLIC_KEY=
+LANGFUSE_SECRET_KEY=
+LANGFUSE_HOST=https://cloud.langfuse.com
+# Only for running the API on its own during development; production accepts its own origin only.
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173

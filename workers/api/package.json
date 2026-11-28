@@ -1,0 +1,29 @@
+{
+  "name": "@umbral/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@umbral/ai": "workspace:*",
+    "@umbral/demo-content": "workspace:*",
+    "@umbral/schema": "workspace:*",
+    "hono": "^4.13.22",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
+    "wrangler": "^4.168.0"
+  },
+  "exports": {
+    "./app": "./src/app.ts",
+    "./rate-limiter": "./src/rate-limiter.ts",
+    "./tour-repository": "./src/tour-repository.ts",
+    "./usage": "./src/usage.ts",
+    "./speech": "./src/speech.ts"
+  }
+}
