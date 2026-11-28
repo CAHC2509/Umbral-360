@@ -1,0 +1,12 @@
+{
+  "type": "tiles",
+  "tileSize": 512,
+  "levels": [512, 1024, 2048],
+  "format": "webp",
+  "previewUrl": "preview.webp",
+  "thumbUrl": "thumb.webp",
+  "source": {
+    "width": 8192,
+    "height": 4096
+  }
+}

@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@umbral/ui/tokens.css';
+@import '@umbral/ui/motion.css';
+
+@source '../../../packages/ui/src';
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+@utility safe-bottom {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
