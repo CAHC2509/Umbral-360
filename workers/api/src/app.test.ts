@@ -198,6 +198,22 @@ describe('API', () => {
     expect(calls).toBe(1);
   });
 
+  it('reports an unavailable voice instead of a server error when synthesis fails', async () => {
+    const { app } = setup({
+      speech: {
+        provider: 'test',
+        synthesize: () => Promise.reject(new Error('4006: daily free allocation used up')),
+      },
+    });
+    const response = await app.request('/api/v1/tts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: 'Hola', voice: 'aura-2-celeste-es', locale: 'es' }),
+    });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: { code: 'speech_unavailable' } });
+  });
+
   it('gives speech its own budget so sentence-by-sentence answers keep their voice', async () => {
     const { app } = setup({
       speech: { provider: 'test', synthesize: () => Promise.resolve(new ArrayBuffer(4)) },

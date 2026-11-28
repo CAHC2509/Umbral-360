@@ -216,7 +216,16 @@ export function createApp(deps: AppDeps): Hono {
     const limit = deps.limiter.check(clientKey(c.req.raw.headers), SPEECH_RULES);
     if (!limit.allowed)
       return c.json(error('rate_limited', 'Too many requests. Wait a moment.'), 429);
-    const audio = await synthesize(text, body.voice, locale.data);
+    let audio: ArrayBuffer;
+    try {
+      audio = await synthesize(text, body.voice, locale.data);
+    } catch (cause) {
+      console.error('speech synthesis failed', cause);
+      return c.json(
+        error('speech_unavailable', 'The guide voice is not available right now.'),
+        503,
+      );
+    }
     const response = new Response(audio, {
       headers: {
         'content-type': 'audio/mpeg',
