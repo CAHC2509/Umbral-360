@@ -8,7 +8,7 @@ import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { streamSSE } from 'hono/streaming';
 import type { RateLimiter } from './rate-limiter';
-import { CHAT_RULES, TENANT_RULES } from './rate-limiter';
+import { CHAT_RULES, SPEECH_RULES, TENANT_RULES } from './rate-limiter';
 import type { SpeechService } from './speech';
 import { MAX_AUDIO_BYTES, MAX_TTS_CHARACTERS, isKnownVoice } from './speech';
 import type { TourRepository } from './tour-repository';
@@ -213,7 +213,7 @@ export function createApp(deps: AppDeps): Hono {
         headers: { 'content-type': 'audio/mpeg', 'x-cache': 'hit' },
       });
 
-    const limit = deps.limiter.check(clientKey(c.req.raw.headers), CHAT_RULES);
+    const limit = deps.limiter.check(clientKey(c.req.raw.headers), SPEECH_RULES);
     if (!limit.allowed)
       return c.json(error('rate_limited', 'Too many requests. Wait a moment.'), 429);
     const audio = await synthesize(text, body.voice, locale.data);

@@ -198,6 +198,27 @@ describe('API', () => {
     expect(calls).toBe(1);
   });
 
+  it('gives speech its own budget so sentence-by-sentence answers keep their voice', async () => {
+    const { app } = setup({
+      speech: { provider: 'test', synthesize: () => Promise.resolve(new ArrayBuffer(4)) },
+    });
+    const ip = '192.0.2.44';
+    for (let index = 0; index < 13; index++) await postChat(app, chatBody, ip);
+    expect((await postChat(app, chatBody, ip)).status).toBe(429);
+    for (let index = 0; index < 20; index++) {
+      const response = await app.request('/api/v1/tts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip },
+        body: JSON.stringify({
+          text: `Frase ${String(index)}.`,
+          voice: 'aura-2-celeste-es',
+          locale: 'es',
+        }),
+      });
+      expect(response.status).toBe(200);
+    }
+  });
+
   it('does not let invented client names fill the per-client limiter', async () => {
     const limiter = new RateLimiter();
     const { app } = setup({ limiter });

@@ -12,6 +12,11 @@ export const TENANT_RULES: RateLimitRule[] = [
   { name: 'tenant-day', limit: 1500, windowMs: 86_400_000 },
 ];
 
+export const SPEECH_RULES: RateLimitRule[] = [
+  { name: 'speech-minute', limit: 60, windowMs: 60_000 },
+  { name: 'speech-day', limit: 1000, windowMs: 86_400_000 },
+];
+
 const MAX_TRACKED_KEYS = 20_000;
 export const SWEEP_EVERY = 500;
 
