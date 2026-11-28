@@ -1,0 +1,477 @@
+import type { Avatar, Product, Tenant, Tour } from '@umbral/schema';
+import { equirectPoint, guidePortrait, sceneTiles } from './helpers';
+
+export const casaLumenTenant: Tenant = {
+  id: 'tenant-casa-lumen',
+  slug: 'casa-lumen',
+  name: 'Casa Lumen',
+  defaultLocale: 'es',
+  brand: {
+    accent: '#3A5BFF',
+    wordmark: 'Casa Lumen',
+    tagline: { es: 'Showroom de muebles y diseño', en: 'Furniture & design showroom' },
+  },
+};
+
+const TENANT = casaLumenTenant.id;
+
+export const casaLumenProducts: Product[] = [
+  {
+    id: 'cl-sofa-lino',
+    tenantId: TENANT,
+    sku: 'CL-SOF-LIN-3P',
+    name: { es: 'Sofá Lino 3 puestos', en: 'Lino 3-seat sofa' },
+    category: 'sofas',
+    summary: {
+      es: 'Sofá de tres puestos con funda de lino lavable y cojines de pluma reciclada.',
+      en: 'Three-seat sofa with a washable linen cover and recycled-feather cushions.',
+    },
+    specs: [
+      { key: 'width', label: { es: 'Ancho', en: 'Width' }, value: 214, unit: 'cm' },
+      { key: 'depth', label: { es: 'Fondo', en: 'Depth' }, value: 92, unit: 'cm' },
+      { key: 'seats', label: { es: 'Puestos', en: 'Seats' }, value: 3 },
+      {
+        key: 'material',
+        label: { es: 'Tapiz', en: 'Upholstery' },
+        value: { es: 'Lino lavable', en: 'Washable linen' },
+      },
+      {
+        key: 'frame',
+        label: { es: 'Estructura', en: 'Frame' },
+        value: { es: 'Roble macizo', en: 'Solid oak' },
+      },
+      {
+        key: 'delivery',
+        label: { es: 'Entrega', en: 'Delivery' },
+        value: { es: '3 a 4 semanas', en: '3 to 4 weeks' },
+      },
+      {
+        key: 'warranty',
+        label: { es: 'Garantía', en: 'Warranty' },
+        value: { es: '5 años en estructura', en: '5 years on the frame' },
+      },
+    ],
+    priceCents: 489_000,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-butaca-velvet',
+    tenantId: TENANT,
+    sku: 'CL-BUT-VEL',
+    name: { es: 'Butaca Velvet', en: 'Velvet armchair' },
+    category: 'armchairs',
+    summary: {
+      es: 'Butaca individual tapizada en terciopelo, con base giratoria de 360°.',
+      en: 'Single armchair upholstered in velvet, with a 360° swivel base.',
+    },
+    specs: [
+      { key: 'width', label: { es: 'Ancho', en: 'Width' }, value: 82, unit: 'cm' },
+      { key: 'depth', label: { es: 'Fondo', en: 'Depth' }, value: 78, unit: 'cm' },
+      { key: 'seats', label: { es: 'Puestos', en: 'Seats' }, value: 1 },
+      {
+        key: 'material',
+        label: { es: 'Tapiz', en: 'Upholstery' },
+        value: { es: 'Terciopelo de algodón', en: 'Cotton velvet' },
+      },
+      {
+        key: 'base',
+        label: { es: 'Base', en: 'Base' },
+        value: { es: 'Giratoria en acero', en: 'Steel swivel' },
+      },
+      {
+        key: 'warranty',
+        label: { es: 'Garantía', en: 'Warranty' },
+        value: { es: '2 años', en: '2 years' },
+      },
+    ],
+    priceCents: 129_000,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-mesa-pale',
+    tenantId: TENANT,
+    sku: 'CL-MES-PAL',
+    name: { es: 'Mesa de centro Palé', en: 'Palé coffee table' },
+    category: 'tables',
+    summary: {
+      es: 'Mesa baja de madera recuperada con repisa inferior para libros y revistas.',
+      en: 'Low table in reclaimed wood with a lower shelf for books and magazines.',
+    },
+    specs: [
+      { key: 'width', label: { es: 'Ancho', en: 'Width' }, value: 120, unit: 'cm' },
+      { key: 'depth', label: { es: 'Fondo', en: 'Depth' }, value: 80, unit: 'cm' },
+      { key: 'height', label: { es: 'Alto', en: 'Height' }, value: 38, unit: 'cm' },
+      {
+        key: 'material',
+        label: { es: 'Material', en: 'Material' },
+        value: { es: 'Pino recuperado', en: 'Reclaimed pine' },
+      },
+      {
+        key: 'delivery',
+        label: { es: 'Entrega', en: 'Delivery' },
+        value: { es: 'Inmediata', en: 'In stock' },
+      },
+    ],
+    priceCents: 34_000,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-lampara-aurora',
+    tenantId: TENANT,
+    sku: 'CL-LAM-AUR',
+    name: { es: 'Lámpara de techo Aurora', en: 'Aurora ceiling lamp' },
+    category: 'lighting',
+    summary: {
+      es: 'Lámpara de techo de alabastro con brazos de latón envejecido.',
+      en: 'Alabaster ceiling lamp with aged brass arms.',
+    },
+    specs: [
+      { key: 'diameter', label: { es: 'Diámetro', en: 'Diameter' }, value: 96, unit: 'cm' },
+      {
+        key: 'bulbs',
+        label: { es: 'Bombillos', en: 'Bulbs' },
+        value: { es: '6 × E27 LED', en: '6 × E27 LED' },
+      },
+      {
+        key: 'material',
+        label: { es: 'Material', en: 'Material' },
+        value: { es: 'Alabastro y latón', en: 'Alabaster and brass' },
+      },
+      {
+        key: 'delivery',
+        label: { es: 'Entrega', en: 'Delivery' },
+        value: { es: '6 semanas', en: '6 weeks' },
+      },
+    ],
+    priceCents: 215_000,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-sofa-duna',
+    tenantId: TENANT,
+    sku: 'CL-SOF-DUN-MOD',
+    name: { es: 'Sofá modular Duna', en: 'Duna modular sofa' },
+    category: 'sofas',
+    summary: {
+      es: 'Sofá modular en L de microfibra, configurable de 4 a 7 puestos.',
+      en: 'L-shaped microfiber modular sofa, configurable from 4 to 7 seats.',
+    },
+    specs: [
+      { key: 'width', label: { es: 'Ancho', en: 'Width' }, value: 298, unit: 'cm' },
+      { key: 'depth', label: { es: 'Fondo', en: 'Depth' }, value: 210, unit: 'cm' },
+      { key: 'seats', label: { es: 'Puestos', en: 'Seats' }, value: { es: '4 a 7', en: '4 to 7' } },
+      {
+        key: 'material',
+        label: { es: 'Tapiz', en: 'Upholstery' },
+        value: { es: 'Microfibra antimanchas', en: 'Stain-resistant microfiber' },
+      },
+      {
+        key: 'delivery',
+        label: { es: 'Entrega', en: 'Delivery' },
+        value: { es: '5 semanas', en: '5 weeks' },
+      },
+    ],
+    priceCents: null,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-sofa-noir',
+    tenantId: TENANT,
+    sku: 'CL-SOF-NOI-2P',
+    name: { es: 'Sofá Noir 2 puestos', en: 'Noir 2-seat sofa' },
+    category: 'sofas',
+    summary: {
+      es: 'Sofá compacto de cuero ecológico negro, pensado para espacios pequeños.',
+      en: 'Compact black vegan-leather sofa designed for small spaces.',
+    },
+    specs: [
+      { key: 'width', label: { es: 'Ancho', en: 'Width' }, value: 168, unit: 'cm' },
+      { key: 'depth', label: { es: 'Fondo', en: 'Depth' }, value: 86, unit: 'cm' },
+      { key: 'seats', label: { es: 'Puestos', en: 'Seats' }, value: 2 },
+      {
+        key: 'material',
+        label: { es: 'Tapiz', en: 'Upholstery' },
+        value: { es: 'Cuero ecológico', en: 'Vegan leather' },
+      },
+      {
+        key: 'delivery',
+        label: { es: 'Entrega', en: 'Delivery' },
+        value: { es: '2 semanas', en: '2 weeks' },
+      },
+      {
+        key: 'warranty',
+        label: { es: 'Garantía', en: 'Warranty' },
+        value: { es: '3 años', en: '3 years' },
+      },
+    ],
+    priceCents: 156_000,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-lampara-halo',
+    tenantId: TENANT,
+    sku: 'CL-LAM-HAL',
+    name: { es: 'Lámpara de pie Halo', en: 'Halo floor lamp' },
+    category: 'lighting',
+    summary: {
+      es: 'Lámpara de pie de trípode en fresno con pantalla de lino.',
+      en: 'Ash-wood tripod floor lamp with a linen shade.',
+    },
+    specs: [
+      { key: 'height', label: { es: 'Alto', en: 'Height' }, value: 162, unit: 'cm' },
+      {
+        key: 'material',
+        label: { es: 'Material', en: 'Material' },
+        value: { es: 'Fresno y lino', en: 'Ash and linen' },
+      },
+      {
+        key: 'bulbs',
+        label: { es: 'Bombillo', en: 'Bulb' },
+        value: { es: '1 × E27 LED regulable', en: '1 × dimmable E27 LED' },
+      },
+    ],
+    priceCents: 42_000,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-mesa-tronco',
+    tenantId: TENANT,
+    sku: 'CL-MES-TRO',
+    name: { es: 'Mesa auxiliar Tronco', en: 'Tronco side table' },
+    category: 'tables',
+    summary: {
+      es: 'Mesa auxiliar tallada en una sola pieza de tronco de eucalipto.',
+      en: 'Side table carved from a single eucalyptus log.',
+    },
+    specs: [
+      { key: 'diameter', label: { es: 'Diámetro', en: 'Diameter' }, value: 45, unit: 'cm' },
+      { key: 'height', label: { es: 'Alto', en: 'Height' }, value: 46, unit: 'cm' },
+      {
+        key: 'material',
+        label: { es: 'Material', en: 'Material' },
+        value: { es: 'Eucalipto macizo', en: 'Solid eucalyptus' },
+      },
+    ],
+    priceCents: 18_000,
+    currency: 'USD',
+    approved: true,
+  },
+  {
+    id: 'cl-escritorio-borrador',
+    tenantId: TENANT,
+    sku: 'CL-ESC-BOR',
+    name: { es: 'Escritorio Atelier (borrador)', en: 'Atelier desk (draft)' },
+    category: 'desks',
+    summary: { es: 'Ficha en revisión.', en: 'Listing under review.' },
+    specs: [],
+    priceCents: 99_000,
+    currency: 'USD',
+    approved: false,
+  },
+];
+
+export const casaLumenAvatars: Avatar[] = [
+  {
+    id: 'cl-valeria',
+    tenantId: TENANT,
+    name: 'Valeria',
+    role: { es: 'Asesora de diseño', en: 'Design advisor' },
+    persona: {
+      es: 'Cálida y práctica. Piensa en cómo se ve y se vive cada pieza en casa.',
+      en: 'Warm and practical. Thinks about how each piece looks and lives at home.',
+    },
+    greeting: {
+      es: 'Hola, soy Valeria. Toca dos productos y te cuento en qué se diferencian.',
+      en: "Hi, I'm Valeria. Tap two products and I'll tell you how they differ.",
+    },
+    voice: { es: 'aura-2-celeste-es', en: 'aura-2-thalia-en' },
+    modelUrl: '/avatars/valeria.vrm',
+    portraitUrl: '/avatars/valeria.webp',
+    color: '#E58A6B',
+    look: { skin: '#B9925A', hair: '#1E1A1C', hairStyle: 'curly', outfit: '#E58A6B' },
+    portrait: guidePortrait('valeria', 'warm'),
+  },
+  {
+    id: 'cl-tomas',
+    tenantId: TENANT,
+    name: 'Tomás',
+    role: { es: 'Experto técnico', en: 'Technical expert' },
+    persona: {
+      es: 'Preciso y directo. Habla de medidas, materiales y garantías.',
+      en: 'Precise and direct. Talks about measurements, materials and warranties.',
+    },
+    greeting: {
+      es: 'Soy Tomás. Pregúntame por medidas, materiales o garantías.',
+      en: "I'm Tomás. Ask me about sizes, materials or warranties.",
+    },
+    voice: { es: 'aura-2-nestor-es', en: 'aura-2-orion-en' },
+    modelUrl: '/avatars/tomas.vrm',
+    portraitUrl: '/avatars/tomas.webp',
+    color: '#5B8DEF',
+    look: { skin: '#E3A27A', hair: '#55535E', hairStyle: 'short', outfit: '#5B8DEF' },
+    portrait: guidePortrait('tomas', 'precise'),
+  },
+  {
+    id: 'cl-amara',
+    tenantId: TENANT,
+    name: 'Amara',
+    role: { es: 'Guía rápida', en: 'Quick guide' },
+    persona: {
+      es: 'Breve y animada. Responde en dos frases y propone el siguiente paso.',
+      en: 'Brief and upbeat. Answers in two sentences and suggests a next step.',
+    },
+    greeting: {
+      es: 'Soy Amara. ¿Buscas algo para la sala, el comedor o la luz?',
+      en: "I'm Amara. Looking for something for the living room, dining room or lighting?",
+    },
+    voice: { es: 'aura-2-carina-es', en: 'aura-2-luna-en' },
+    modelUrl: '/avatars/amara.vrm',
+    portraitUrl: '/avatars/amara.webp',
+    color: '#3FB68B',
+    look: { skin: '#D99A5B', hair: '#9A5A32', hairStyle: 'long', outfit: '#3FB68B' },
+    portrait: guidePortrait('amara', 'lively'),
+  },
+];
+
+export const casaLumenTour: Tour = {
+  id: 'tour-casa-lumen-showroom',
+  tenantId: TENANT,
+  slug: 'showroom',
+  title: { es: 'Showroom Casa Lumen', en: 'Casa Lumen showroom' },
+  description: {
+    es: 'Recorre la sala principal y la zona lounge, compara piezas y pregunta lo que quieras.',
+    en: 'Walk through the main room and the lounge, compare pieces and ask anything.',
+  },
+  startSceneId: 'main-room',
+  avatarIds: casaLumenAvatars.map((avatar) => avatar.id),
+  scenes: [
+    {
+      id: 'main-room',
+      name: { es: 'Sala principal', en: 'Main room' },
+      description: {
+        es: 'Sofás, butacas, iluminación y muestrario de telas.',
+        en: 'Sofas, armchairs, lighting and the fabric library.',
+      },
+      panorama: sceneTiles('casa-lumen/main-room'),
+      initialView: { yaw: -10, pitch: -8, fov: 80 },
+      hotspots: [
+        {
+          id: 'hs-sofa-lino',
+          type: 'product',
+          productId: 'cl-sofa-lino',
+          label: { es: 'Sofá Lino', en: 'Lino sofa' },
+          ...equirectPoint(0.43, 0.585),
+        },
+        {
+          id: 'hs-butaca-velvet',
+          type: 'product',
+          productId: 'cl-butaca-velvet',
+          label: { es: 'Butaca Velvet', en: 'Velvet armchair' },
+          ...equirectPoint(0.79, 0.61),
+        },
+        {
+          id: 'hs-mesa-pale',
+          type: 'product',
+          productId: 'cl-mesa-pale',
+          label: { es: 'Mesa Palé', en: 'Palé table' },
+          ...equirectPoint(0.37, 0.655),
+        },
+        {
+          id: 'hs-lampara-aurora',
+          type: 'product',
+          productId: 'cl-lampara-aurora',
+          label: { es: 'Lámpara Aurora', en: 'Aurora lamp' },
+          ...equirectPoint(0.625, 0.15),
+        },
+        {
+          id: 'hs-muestrario',
+          type: 'info',
+          label: { es: 'Muestrario de telas', en: 'Fabric library' },
+          body: {
+            es: 'Más de 120 telas para tapizar cualquier pieza. Pide hasta 5 muestras gratis.',
+            en: 'Over 120 fabrics to upholster any piece. Request up to 5 free samples.',
+          },
+          ...equirectPoint(0.55, 0.58),
+        },
+        {
+          id: 'hs-video-tapizado',
+          type: 'video',
+          label: { es: 'Así tapizamos', en: 'How we upholster' },
+          videoUrl: '/media/tapizado.mp4',
+          ...equirectPoint(0.6, 0.44),
+        },
+        {
+          id: 'hs-ir-lounge',
+          type: 'scene-link',
+          targetSceneId: 'lounge',
+          label: { es: 'Zona lounge', en: 'Lounge' },
+          ...equirectPoint(0.3, 0.655),
+        },
+      ],
+    },
+    {
+      id: 'lounge',
+      name: { es: 'Zona lounge', en: 'Lounge' },
+      description: {
+        es: 'Sofás modulares, iluminación cálida y mesas auxiliares en madera.',
+        en: 'Modular sofas, warm lighting and wooden side tables.',
+      },
+      panorama: sceneTiles('casa-lumen/lounge'),
+      initialView: { yaw: -10, pitch: -8, fov: 80 },
+      hotspots: [
+        {
+          id: 'hs-sofa-duna',
+          type: 'product',
+          productId: 'cl-sofa-duna',
+          label: { es: 'Sofá Duna', en: 'Duna sofa' },
+          ...equirectPoint(0.44, 0.62),
+        },
+        {
+          id: 'hs-sofa-noir',
+          type: 'product',
+          productId: 'cl-sofa-noir',
+          label: { es: 'Sofá Noir', en: 'Noir sofa' },
+          ...equirectPoint(0.04, 0.59),
+        },
+        {
+          id: 'hs-lampara-halo',
+          type: 'product',
+          productId: 'cl-lampara-halo',
+          label: { es: 'Lámpara Halo', en: 'Halo lamp' },
+          ...equirectPoint(0.733, 0.5),
+        },
+        {
+          id: 'hs-mesa-tronco',
+          type: 'product',
+          productId: 'cl-mesa-tronco',
+          label: { es: 'Mesa Tronco', en: 'Tronco table' },
+          ...equirectPoint(0.735, 0.645),
+        },
+        {
+          id: 'hs-obra-arbol',
+          type: 'info',
+          label: { es: 'Arte en la pared', en: 'Wall art' },
+          body: {
+            es: 'Las obras del showroom son de artistas locales y están a la venta en la tienda.',
+            en: 'The artwork in the showroom is by local artists and is for sale in store.',
+          },
+          ...equirectPoint(0.185, 0.47),
+        },
+        {
+          id: 'hs-volver-sala',
+          type: 'scene-link',
+          targetSceneId: 'main-room',
+          label: { es: 'Sala principal', en: 'Main room' },
+          ...equirectPoint(0.5, 0.665),
+        },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,388 @@
+{
+  "valeria": {
+    "sheetUrl": "/avatars/valeria.webp",
+    "sheetWidth": 384,
+    "sheetHeight": 580,
+    "frameSize": 384,
+    "neck": {
+      "x": 192,
+      "y": 272
+    },
+    "eyes": {
+      "x": 114,
+      "y": 156,
+      "width": 156,
+      "height": 72,
+      "variants": [
+        {
+          "x": 0,
+          "y": 388
+        },
+        {
+          "x": 160,
+          "y": 388
+        },
+        {
+          "x": 0,
+          "y": 464
+        }
+      ]
+    },
+    "mouth": {
+      "x": 158,
+      "y": 226,
+      "width": 68,
+      "height": 40,
+      "variants": [
+        {
+          "x": 160,
+          "y": 464
+        },
+        {
+          "x": 232,
+          "y": 464
+        },
+        {
+          "x": 304,
+          "y": 464
+        },
+        {
+          "x": 0,
+          "y": 540
+        }
+      ]
+    },
+    "visemes": {
+      "closed": null,
+      "open": 0,
+      "mid": 1,
+      "round": 2
+    },
+    "gestures": [
+      {
+        "kind": "glance",
+        "eyes": 0
+      },
+      {
+        "kind": "wink",
+        "eyes": 1
+      },
+      {
+        "kind": "grin",
+        "eyes": 2,
+        "mouth": 3
+      }
+    ]
+  },
+  "tomas": {
+    "sheetUrl": "/avatars/tomas.webp",
+    "sheetWidth": 384,
+    "sheetHeight": 508,
+    "frameSize": 384,
+    "neck": {
+      "x": 192,
+      "y": 258
+    },
+    "eyes": {
+      "x": 108,
+      "y": 128,
+      "width": 176,
+      "height": 70,
+      "variants": [
+        {
+          "x": 0,
+          "y": 388
+        }
+      ]
+    },
+    "mouth": {
+      "x": 152,
+      "y": 198,
+      "width": 88,
+      "height": 46,
+      "variants": [
+        {
+          "x": 180,
+          "y": 388
+        },
+        {
+          "x": 272,
+          "y": 388
+        },
+        {
+          "x": 0,
+          "y": 462
+        }
+      ]
+    },
+    "visemes": {
+      "closed": null,
+      "open": 0,
+      "mid": 1,
+      "round": 2
+    },
+    "gestures": [
+      {
+        "kind": "tilt"
+      },
+      {
+        "kind": "glance",
+        "eyes": 0
+      }
+    ]
+  },
+  "amara": {
+    "sheetUrl": "/avatars/amara.webp",
+    "sheetWidth": 384,
+    "sheetHeight": 500,
+    "frameSize": 384,
+    "neck": {
+      "x": 190,
+      "y": 266
+    },
+    "eyes": {
+      "x": 118,
+      "y": 138,
+      "width": 136,
+      "height": 66,
+      "variants": [
+        {
+          "x": 0,
+          "y": 388
+        },
+        {
+          "x": 140,
+          "y": 388
+        }
+      ]
+    },
+    "mouth": {
+      "x": 156,
+      "y": 204,
+      "width": 72,
+      "height": 42,
+      "variants": [
+        {
+          "x": 280,
+          "y": 388
+        },
+        {
+          "x": 0,
+          "y": 458
+        },
+        {
+          "x": 76,
+          "y": 458
+        },
+        {
+          "x": 152,
+          "y": 458
+        }
+      ]
+    },
+    "visemes": {
+      "closed": 0,
+      "open": 1,
+      "mid": 2,
+      "round": 3
+    },
+    "gestures": [
+      {
+        "kind": "glance",
+        "eyes": 0
+      },
+      {
+        "kind": "blink",
+        "eyes": 1
+      }
+    ]
+  },
+  "ines": {
+    "sheetUrl": "/avatars/ines.webp",
+    "sheetWidth": 384,
+    "sheetHeight": 504,
+    "frameSize": 384,
+    "neck": {
+      "x": 192,
+      "y": 290
+    },
+    "eyes": {
+      "x": 118,
+      "y": 138,
+      "width": 148,
+      "height": 66,
+      "variants": [
+        {
+          "x": 0,
+          "y": 388
+        },
+        {
+          "x": 152,
+          "y": 388
+        }
+      ]
+    },
+    "mouth": {
+      "x": 154,
+      "y": 212,
+      "width": 76,
+      "height": 46,
+      "variants": [
+        {
+          "x": 304,
+          "y": 388
+        },
+        {
+          "x": 0,
+          "y": 458
+        },
+        {
+          "x": 80,
+          "y": 458
+        },
+        {
+          "x": 160,
+          "y": 458
+        }
+      ]
+    },
+    "visemes": {
+      "closed": 0,
+      "open": 1,
+      "mid": 2,
+      "round": 3
+    },
+    "gestures": [
+      {
+        "kind": "tilt"
+      },
+      {
+        "kind": "wink",
+        "eyes": 0
+      },
+      {
+        "kind": "glance",
+        "eyes": 1
+      }
+    ]
+  },
+  "mateo": {
+    "sheetUrl": "/avatars/mateo.webp",
+    "sheetWidth": 384,
+    "sheetHeight": 450,
+    "frameSize": 384,
+    "neck": {
+      "x": 195,
+      "y": 278
+    },
+    "eyes": {
+      "x": 124,
+      "y": 144,
+      "width": 144,
+      "height": 62,
+      "variants": [
+        {
+          "x": 0,
+          "y": 388
+        }
+      ]
+    },
+    "mouth": {
+      "x": 158,
+      "y": 204,
+      "width": 76,
+      "height": 44,
+      "variants": [
+        {
+          "x": 148,
+          "y": 388
+        },
+        {
+          "x": 228,
+          "y": 388
+        },
+        {
+          "x": 308,
+          "y": 388
+        }
+      ]
+    },
+    "visemes": {
+      "closed": null,
+      "open": 0,
+      "mid": 1,
+      "round": 2
+    },
+    "gestures": [
+      {
+        "kind": "tilt"
+      },
+      {
+        "kind": "wink",
+        "eyes": 0
+      }
+    ]
+  },
+  "lucia": {
+    "sheetUrl": "/avatars/lucia.webp",
+    "sheetWidth": 384,
+    "sheetHeight": 502,
+    "frameSize": 384,
+    "neck": {
+      "x": 195,
+      "y": 270
+    },
+    "eyes": {
+      "x": 124,
+      "y": 132,
+      "width": 144,
+      "height": 66,
+      "variants": [
+        {
+          "x": 0,
+          "y": 388
+        },
+        {
+          "x": 148,
+          "y": 388
+        }
+      ]
+    },
+    "mouth": {
+      "x": 158,
+      "y": 198,
+      "width": 76,
+      "height": 44,
+      "variants": [
+        {
+          "x": 296,
+          "y": 388
+        },
+        {
+          "x": 0,
+          "y": 458
+        },
+        {
+          "x": 80,
+          "y": 458
+        }
+      ]
+    },
+    "visemes": {
+      "closed": 0,
+      "open": 1,
+      "mid": 2,
+      "round": 2
+    },
+    "gestures": [
+      {
+        "kind": "blink",
+        "eyes": 0
+      },
+      {
+        "kind": "glance",
+        "eyes": 1
+      }
+    ]
+  }
+}
