@@ -12,6 +12,9 @@ Orden recomendado: 1 → 2 → 3 publica una demo ya funcional; 4 a 6 la mejoran
 | 4 | Supabase (opcional) | Studio con cuentas reales, publicación, RLS, uso por cliente. La demo pública no lo necesita: ver «Seguridad» | No |
 | 5 | Sentry, PostHog, Langfuse | Errores, analítica de producto, trazas de IA | No |
 | — | Cloudflare R2 | **No se usa.** Los tiles de la demo se sirven como static assets del Worker (517 archivos, 11 MB) y las subidas del Studio van a Supabase Storage (1 GB) | Suele pedirla: no activar |
+| — | Workers KV | Caché de la voz del guía (binding `TTS_AUDIO`). Se crea sola en el primer despliegue; no hay que configurarla | No |
+
+> **Voz y cuota.** Aura-2 consume la cuota gratuita de Workers AI (10.000 neuronas al día, unos 3.500 caracteres de voz). Cada frase generada se guarda 90 días en KV, así que los saludos, el recorrido guiado y las preguntas frecuentes solo gastan cuota la primera vez. Si la cuota se agota, la web pasa sola a la voz del navegador hasta el día siguiente (se reinicia a las 00:00 UTC).
 
 > Nunca subas `.dev.vars`, `.env` ni claves al repositorio. Las claves de servidor van como secretos del Worker; solo las públicas (`VITE_*`) van al navegador.
 

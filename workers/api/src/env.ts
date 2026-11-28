@@ -1,6 +1,7 @@
 export type Env = {
   AI?: Ai;
   ASSETS?: Fetcher;
+  TTS_AUDIO?: KVNamespace;
   GROQ_API_KEY?: string;
   CF_ACCOUNT_ID?: string;
   CF_AI_GATEWAY_ID?: string;

@@ -4,6 +4,7 @@ import { chatEventSchema, tourDocumentSchema } from '@umbral/schema';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app';
 import type { AppDeps } from './app';
+import { createMemoryAudioCache } from './audio-cache';
 import { RateLimiter } from './rate-limiter';
 import { createDemoTourRepository } from './tour-repository';
 import { createMemoryUsageSink } from './usage';
@@ -52,7 +53,13 @@ describe('API', () => {
   it('reports health and the active backends', async () => {
     const { app } = setup();
     const response = await app.request('/api/health');
-    expect(await response.json()).toEqual({ ok: true, data: 'demo', speech: 'none', llm: 'local' });
+    expect(await response.json()).toEqual({
+      ok: true,
+      data: 'demo',
+      speech: 'none',
+      llm: 'local',
+      voiceCache: 'none',
+    });
   });
 
   it('serves published tour documents with a short cache', async () => {
@@ -196,6 +203,42 @@ describe('API', () => {
     expect((await ask('aura-2-celeste-es', 'en')).status).toBe(400);
     expect((await ask('../../admin', 'es')).status).toBe(400);
     expect(calls).toBe(1);
+  });
+
+  it('serves a sentence it already voiced from the cache without spending quota', async () => {
+    let calls = 0;
+    const audioCache = createMemoryAudioCache();
+    const pending: Promise<unknown>[] = [];
+    const { app } = setup({
+      audioCache,
+      waitUntil: (promise) => {
+        pending.push(promise);
+      },
+      limiter: new RateLimiter(),
+      speech: {
+        provider: 'test',
+        synthesize: () => {
+          calls += 1;
+          return Promise.resolve(new Uint8Array([1, 2, 3]).buffer);
+        },
+      },
+    });
+    const ask = (): Promise<Response> =>
+      Promise.resolve(
+        app.request('/api/v1/tts', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ text: 'Bienvenida.', voice: 'aura-2-celeste-es', locale: 'es' }),
+        }),
+      );
+    const first = await ask();
+    await Promise.all(pending);
+    const second = await ask();
+    expect(first.headers.get('x-cache')).toBe('miss');
+    expect(second.headers.get('x-cache')).toBe('hit');
+    expect([...new Uint8Array(await second.arrayBuffer())]).toEqual([1, 2, 3]);
+    expect(calls).toBe(1);
+    expect(audioCache.size).toBe(1);
   });
 
   it('reports an unavailable voice instead of a server error when synthesis fails', async () => {

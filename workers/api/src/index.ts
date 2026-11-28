@@ -6,6 +6,7 @@ import {
   createWorkersAiProvider,
 } from '@umbral/ai';
 import { createApp } from './app';
+import { createEdgeAudioCache, createKvAudioCache } from './worker-audio-cache';
 import { createLangfuseUsageSink } from './langfuse';
 import type { Env } from './env';
 import { RateLimiter } from './rate-limiter';
@@ -94,7 +95,9 @@ export default {
       waitUntil: (promise) => {
         ctx.waitUntil(promise);
       },
-      ttsCache: caches.default,
+      audioCache: env.TTS_AUDIO
+        ? createKvAudioCache(env.TTS_AUDIO)
+        : createEdgeAudioCache(caches.default),
     });
     return app.fetch(request, env, ctx);
   },

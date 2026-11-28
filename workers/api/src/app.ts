@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { streamSSE } from 'hono/streaming';
+import type { AudioCache } from './audio-cache';
 import type { RateLimiter } from './rate-limiter';
 import { CHAT_RULES, SPEECH_RULES, TENANT_RULES } from './rate-limiter';
 import type { SpeechService } from './speech';
@@ -22,7 +23,7 @@ export type AppDeps = {
   speech: SpeechService;
   allowedOrigins: string[];
   waitUntil?: (promise: Promise<unknown>) => void;
-  ttsCache?: Cache;
+  audioCache?: AudioCache;
 };
 
 type ErrorBody = { error: { code: string; message: string } };
@@ -94,6 +95,7 @@ export function createApp(deps: AppDeps): Hono {
       data: deps.tours.source,
       speech: deps.speech.provider,
       llm: deps.createProvider().name,
+      voiceCache: deps.audioCache?.kind ?? 'none',
     }),
   );
 
@@ -204,13 +206,15 @@ export function createApp(deps: AppDeps): Hono {
       return c.json(error('invalid_request', 'Send text, a guide voice and locale.'), 400);
     }
     const text = body.text.slice(0, MAX_TTS_CHARACTERS);
-    const cacheKey = new Request(
-      `https://tts.umbral.cache/${await sha256(`${body.voice}|${locale.data}|${text}`)}`,
-    );
-    const cached = await deps.ttsCache?.match(cacheKey);
+    const cacheKey = `tts:${await sha256(`${body.voice}|${locale.data}|${text}`)}`;
+    const cached = await deps.audioCache?.get(cacheKey).catch(() => null);
     if (cached)
-      return new Response(cached.body, {
-        headers: { 'content-type': 'audio/mpeg', 'x-cache': 'hit' },
+      return new Response(cached, {
+        headers: {
+          'content-type': 'audio/mpeg',
+          'cache-control': 'public, max-age=604800',
+          'x-cache': 'hit',
+        },
       });
 
     const limit = deps.limiter.check(clientKey(c.req.raw.headers), SPEECH_RULES);
@@ -233,7 +237,12 @@ export function createApp(deps: AppDeps): Hono {
         'x-cache': 'miss',
       },
     });
-    if (deps.ttsCache) defer(deps.ttsCache.put(cacheKey, response.clone()));
+    if (deps.audioCache)
+      defer(
+        deps.audioCache.put(cacheKey, audio).catch((cause: unknown) => {
+          console.error('voice cache write failed', cause);
+        }),
+      );
     return response;
   });
 
