@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+  - workers/*
+  - tools/*
+  - supabase
+
+minimumReleaseAge: 4320
+
+allowBuilds:
+  esbuild: false
+  workerd: false
+  core-js: false
+
+permissions:
+  '@tanstack/react-router':
+    skills: false

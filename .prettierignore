@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+dist/
+coverage/
+.turbo/
+.wrangler/
+.playwright/
+docs/decisions/
+docs/_legacy-unity-rules/
+apps/web/src/routeTree.gen.ts
+worker-configuration.d.ts
+*.md

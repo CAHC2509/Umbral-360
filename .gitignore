@@ -1,0 +1,25 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+.wrangler/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.dev.vars
+.DS_Store
+Thumbs.db
+
+# Playwright
+test-results/
+playwright-report/
+.playwright-cli/
+
+
+# Heavy source assets live outside Git (see ASSETS_CREDITS.md)
+assets-src/
+*.exr
+*.hdr
+
+.lighthouseci/
