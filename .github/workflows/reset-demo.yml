@@ -1,0 +1,38 @@
+name: Reset shared demo
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    name: Restore demo clients in Supabase
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      DEMO_USER_ID: ${{ vars.DEMO_USER_ID }}
+      DEMO_EMAIL: ${{ vars.VITE_DEMO_EMAIL }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Delete demo clients and load the seed again
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "delete from public.tenants where is_demo"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
+      - name: Give the shared demo account its roles back
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -v uid="$DEMO_USER_ID" -v mail="$DEMO_EMAIL" <<'SQL'
+          insert into public.memberships (tenant_id, user_id, role, email) values
+            ('tenant-casa-lumen', :'uid', 'owner', :'mail'),
+            ('tenant-museo-arcilla', :'uid', 'editor', :'mail')
+          on conflict (tenant_id, user_id) do update set role = excluded.role;
+          SQL

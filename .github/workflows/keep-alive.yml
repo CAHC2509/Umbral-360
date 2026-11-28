@@ -1,0 +1,30 @@
+name: Keep demo alive
+
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping Supabase and the public demo
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+    steps:
+      - name: Query a published tour through Supabase
+        run: |
+          curl --fail --silent --show-error --max-time 20 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/published_tour" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "content-type: application/json" \
+            -d '{"tenant_slug":"casa-lumen","tour_slug":"showroom"}' > /dev/null
+      - name: Check the public site health endpoint
+        run: curl --fail --silent --show-error --max-time 20 "$PUBLIC_URL/api/health"
